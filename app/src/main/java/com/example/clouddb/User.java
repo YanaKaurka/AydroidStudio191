@@ -2,16 +2,15 @@ package com.example.clouddb;
 
 public class User {
     private String Name, State;
-    private int Age;
+    private int Age, StateSignal;
 
-    // Конструктор (Alt+Insert -> Constructor)
-    public User(String name, String state, int age) {
+    public User(String name, String state, int age, int stateSignal) {
         Name = name;
         State = state;
         Age = age;
+        StateSignal = stateSignal;
     }
 
-    // Геттеры и сеттеры (Alt+Insert -> Getter and Setter)
     public String getName() { return Name; }
     public void setName(String name) { Name = name; }
 
@@ -20,4 +19,7 @@ public class User {
 
     public int getAge() { return Age; }
     public void setAge(int age) { Age = age; }
+
+    public int getStateSignal() { return StateSignal; }
+    public void setStateSignal(int stateSignal) { StateSignal = stateSignal; }
 }

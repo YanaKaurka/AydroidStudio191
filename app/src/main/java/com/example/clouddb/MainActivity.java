@@ -1,15 +1,17 @@
 package com.example.clouddb;
 
-import androidx.appcompat.app.AppCompatActivity;
+import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
+import android.widget.FrameLayout;
 import android.widget.ListView;
 import android.widget.TextView;
-import java.util.ArrayList;
+import androidx.appcompat.app.AppCompatActivity;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
@@ -17,17 +19,20 @@ public class MainActivity extends AppCompatActivity {
     ListView listView;
     Context context;
     LayoutInflater layoutInflater;
-    List<User> users = new ArrayList<>();
-    UserListAdapter userListAdapter;
+    List<User> users = UserStaticInfo.users;
+    static UserListAdapter userListAdapter;
 
-    // Элементы панели
-    View userPanel;
-    TextView panelNameTextView, panelStateTextView, panelAgeTextView;
+    FrameLayout UserPanel;
+    static TextView NameTextView, StateTextView, AgeTextView;
+
+    int positionActiveUser;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        new UserStaticInfo();
         Init();
     }
 
@@ -36,88 +41,77 @@ public class MainActivity extends AppCompatActivity {
         context = this;
         layoutInflater = LayoutInflater.from(context);
 
-        // Инициализация панели
-        userPanel = findViewById(R.id.userPanel);
-        panelNameTextView = findViewById(R.id.panelNameTextView);
-        panelStateTextView = findViewById(R.id.panelStateTextView);
-        panelAgeTextView = findViewById(R.id.panelAgeTextView);
-
-        // Кнопка "Назад" на панели
-        findViewById(R.id.backButton).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                UserVisibility(false);
-            }
-        });
-
-        // Наполняем список данными
-        users.add(new User("Иван", "Я усталь", 19));
-        users.add(new User("Петр", "Готов к труду", 22));
-        users.add(new User("Анна", "На обеде", 20));
-        users.add(new User("Мария", "Работаю", 25));
+        UserPanel = findViewById(R.id.userPanel);
+        NameTextView = findViewById(R.id.NameTextView);
+        StateTextView = findViewById(R.id.StateTextView);
+        AgeTextView = findViewById(R.id.AgeTextView);
 
         userListAdapter = new UserListAdapter();
         listView.setAdapter(userListAdapter);
     }
 
-    /**
-     * Управление видимостью панели
-     */
-    public void UserVisibility(boolean visible) {
-        if (visible) {
-            userPanel.setVisibility(View.VISIBLE);
-        } else {
-            userPanel.setVisibility(View.GONE);
-        }
+    public void BackToList(View view) {
+        UserVisibility(false);
     }
 
-    /**
-     * Инициализация данных на панели
-     */
-    private void InitPanel(User item) {
-        panelNameTextView.setText(item.getName());
-        panelStateTextView.setText(item.getState());
-        panelAgeTextView.setText(String.valueOf(item.getAge()));
+    public void EditUser(View view) {
+        GoToUserProfile(positionActiveUser);
     }
 
-    // Внутренний класс адаптера
+    private void GoToUserProfile(int position) {
+        Intent intent = new Intent(this, UserActivity.class);
+        intent.putExtra("user_position", position);
+        startActivity(intent);
+    }
+
+    private void UserVisibility(boolean visible) {
+        UserPanel.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
+
+    public static void UpdateListAndUserPanel(User user) {
+        userListAdapter.notifyDataSetChanged();
+        InitPanel(user);
+    }
+
+    private static void InitPanel(User item) {
+        NameTextView.setText(item.getName());
+        StateTextView.setText(item.getState());
+        AgeTextView.setText(String.valueOf(item.getAge()));
+    }
+
     private class UserListAdapter extends BaseAdapter {
         @Override
-        public int getCount() {
-            return users.size();
-        }
+        public int getCount() { return users.size(); }
 
         @Override
-        public User getItem(int position) {
-            return users.get(position);
-        }
+        public User getItem(int position) { return users.get(position); }
 
         @Override
-        public long getItemId(int position) {
-            return position;
-        }
+        public long getItemId(int position) { return position; }
 
+        @SuppressLint("ViewHolder")
         @Override
         public View getView(final int position, View currentView, ViewGroup parent) {
-            if (currentView == null) {
-                currentView = layoutInflater.inflate(R.layout.item_user, parent, false);
-            }
-
             User currentUser = getItem(position);
+            currentView = layoutInflater.inflate(R.layout.item_user, parent, false);
 
             TextView nameView = currentView.findViewById(R.id.NameTextView);
             TextView stateView = currentView.findViewById(R.id.StateTextView);
+            FrameLayout stateRound = currentView.findViewById(R.id.StateRound);
 
             nameView.setText(currentUser.getName());
             stateView.setText(currentUser.getState());
 
-            // Обработка клика по элементу списка
-            currentView.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    InitPanel(getItem(position)); // Заполняем панель
-                    UserVisibility(true);         // Показываем панель
-                }
+            switch (currentUser.getStateSignal()) {
+                case 0: stateRound.setBackgroundResource(R.drawable.back_offline); break;
+                case 1: stateRound.setBackgroundResource(R.drawable.back_online); break;
+                case 2: stateRound.setBackgroundResource(R.drawable.back_departed); break;
+            }
+
+            currentView.setOnClickListener(v -> {
+                positionActiveUser = position;
+                InitPanel(currentUser);
+                UserVisibility(true);
             });
 
             return currentView;
