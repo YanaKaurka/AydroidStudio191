@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1084712328774",
+    "project_id": "clouddb-d47ab",
+    "storage_bucket": "clouddb-d47ab.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1084712328774:android:bc2f063d3b8ce013a7b447",
+        "android_client_info": {
+          "package_name": "com.example.clouddb"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRZifLwHVqghc9lFDAipSLCznTJ8KDUKs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

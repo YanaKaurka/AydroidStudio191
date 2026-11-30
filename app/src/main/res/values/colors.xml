@@ -1,3 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Твой основной цвет (должен быть только один раз) -->
     <color name="colorSmoke">#CFCFCF</color>
+    <!-- Цвет для фона экрана загрузки -->
+    <color name="colorBlackSmoke">#2E2E2E</color>
 </resources>

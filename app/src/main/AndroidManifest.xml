@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.example.clouddb">
 
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -10,8 +12,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
 
+        <!-- Стартовая активность - Вход -->
         <activity
-            android:name=".MainActivity"
+            android:name=".SignActivity"
+            android:screenOrientation="portrait"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -20,7 +24,17 @@
         </activity>
 
         <activity
+            android:name=".MainActivity"
+            android:screenOrientation="portrait" />
+
+        <activity
             android:name=".UserActivity"
             android:screenOrientation="portrait" />
+
+        <!-- Новая активность загрузки -->
+        <activity
+            android:name=".LoadedUserDataActivity"
+            android:screenOrientation="portrait" />
+
     </application>
 </manifest>
