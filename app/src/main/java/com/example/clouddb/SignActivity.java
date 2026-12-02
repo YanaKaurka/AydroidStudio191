@@ -22,7 +22,6 @@ public class SignActivity extends AppCompatActivity {
 
     private EditText LoginTextView, PasswordTextView;
     private EditText NewLoginTextView, NewPasswordTextView, NewAgeTextView, NewNameTextView, NewStateTextView;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -30,35 +29,26 @@ public class SignActivity extends AppCompatActivity {
         Init();
         CheckSignInInfo();
     }
-
     private void Init() {
         TabHost tabHost = findViewById(R.id.tabHost);
         tabHost.setup();
-
-        // Вкладка "Вход"
         TabHost.TabSpec tabSpec = tabHost.newTabSpec("tag1");
         tabSpec.setContent(R.id.tabSignIn);
         tabSpec.setIndicator("Вход");
         tabHost.addTab(tabSpec);
-
-        // Вкладка "Регистрация"
         tabSpec = tabHost.newTabSpec("tag2");
         tabSpec.setContent(R.id.tabSignUp);
         tabSpec.setIndicator("Регистрация");
         tabHost.addTab(tabSpec);
-
         tabHost.setCurrentTab(0);
-
         LoginTextView = findViewById(R.id.LoginTextView);
         PasswordTextView = findViewById(R.id.PasswordTextView);
-
         NewLoginTextView = findViewById(R.id.NewLoginTextView);
         NewPasswordTextView = findViewById(R.id.NewPasswordTextView);
         NewAgeTextView = findViewById(R.id.NewAgeTextView);
         NewNameTextView = findViewById(R.id.NewNameTextView);
         NewStateTextView = findViewById(R.id.NewStateTextView);
     }
-
     private void CheckSignInInfo() {
         SharedPreferences sp = getSharedPreferences(UserStaticInfo.APP_PREFERENCES, Context.MODE_PRIVATE);
         String login = sp.getString(UserStaticInfo.LOGIN, "");
@@ -67,20 +57,15 @@ public class SignActivity extends AppCompatActivity {
         PasswordTextView.setText(password);
         SignIn();
     }
-
-    // Метод для кнопки "Войти"
     public void SignIn(View view) {
         SignIn();
     }
-
     private void SignIn() {
         if (EditTextNoNullWithAnimation(LoginTextView) & EditTextNoNullWithAnimation(PasswordTextView)) {
             String login = LoginTextView.getText().toString();
             String password = PasswordTextView.getText().toString();
-
             FirebaseDatabase database = FirebaseDatabase.getInstance();
             DatabaseReference myRef = database.getReference(UserStaticInfo.USERS_SIGN_IN_INFO).child(login);
-
             myRef.addListenerForSingleValueEvent(new ValueEventListener() {
                 @Override
                 public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
@@ -96,7 +81,6 @@ public class SignActivity extends AppCompatActivity {
                         CantSignIn();
                     }
                 }
-
                 @Override
                 public void onCancelled(@NonNull DatabaseError error) {
                 }
@@ -106,8 +90,6 @@ public class SignActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.NullParametersMessage, Toast.LENGTH_SHORT).show();
         }
     }
-
-    // Метод для кнопки "Зарегистрироваться"
     public void SignUp(View view) {
         if (EditTextNoNullWithAnimation(NewLoginTextView) & EditTextNoNullWithAnimation(NewPasswordTextView)
                 & EditTextNoNullWithAnimation(NewNameTextView) & EditTextNoNullWithAnimation(NewStateTextView)) {
@@ -137,7 +119,6 @@ public class SignActivity extends AppCompatActivity {
                         Toast.makeText(SignActivity.this, R.string.UserExistMessage, Toast.LENGTH_SHORT).show();
                     }
                 }
-
                 @Override
                 public void onCancelled(@NonNull DatabaseError error) {
                 }
@@ -147,7 +128,6 @@ public class SignActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.NullParametersMessage, Toast.LENGTH_SHORT).show();
         }
     }
-
     private void goNext(String profileId, String login, String password) {
         SaveUser(getSharedPreferences(UserStaticInfo.APP_PREFERENCES, Context.MODE_PRIVATE), login, password);
         UserStaticInfo.profileId = profileId;
@@ -156,16 +136,12 @@ public class SignActivity extends AppCompatActivity {
         startActivity(intent);
         finish();
     }
-
     private void SaveUser(SharedPreferences sp, String login, String password) {
         Transform.SaveUser(sp, login, password);
     }
-
     private void CantSignIn() {
         Toast.makeText(this, R.string.CantSignInMessage, Toast.LENGTH_SHORT).show();
     }
-
-    // Проверка поля на пустоту с анимацией
     private boolean EditTextNoNullWithAnimation(EditText animationTextView) {
         boolean NoNullText = Transform.StringNoNull(animationTextView.getText().toString());
         Animation animation = AnimationUtils.loadAnimation(this, R.anim.error_edit);

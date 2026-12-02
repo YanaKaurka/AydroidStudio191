@@ -7,21 +7,18 @@ import androidx.appcompat.app.AppCompatActivity;
 public class LoadedUserDataActivity extends AppCompatActivity {
 
     MediaPlayer mPlayer;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_loaded_user_data);
         Init();
 
-        // --- НАЧАЛО ДОБАВЛЕНИЯ ---
         new android.os.Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
-                // Переходим на MainActivity
                 android.content.Intent intent = new android.content.Intent(LoadedUserDataActivity.this, MainActivity.class);
                 startActivity(intent);
-                finish(); // Закрываем экран загрузки, чтобы нельзя было вернуться назад
+                finish();
             }
         }, 3000);
     }
@@ -34,7 +31,6 @@ public class LoadedUserDataActivity extends AppCompatActivity {
             mPlayer.start();
         }
     }
-
     @Override
     protected void onStart() {
         super.onStart();
@@ -42,7 +38,6 @@ public class LoadedUserDataActivity extends AppCompatActivity {
             mPlayer.start();
         }
     }
-
     @Override
     protected void onPause() {
         super.onPause();
@@ -50,7 +45,6 @@ public class LoadedUserDataActivity extends AppCompatActivity {
             mPlayer.pause();
         }
     }
-
     @Override
     protected void onStop() {
         super.onStop();
@@ -58,7 +52,6 @@ public class LoadedUserDataActivity extends AppCompatActivity {
             mPlayer.stop();
         }
     }
-
     @Override
     protected void onDestroy() {
         super.onDestroy();

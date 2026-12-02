@@ -16,10 +16,8 @@ public class UserActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_user);
 
-        // Получаем позицию из Intent
         position = getIntent().getIntExtra(UserStaticInfo.POSITION, 0);
 
-        // Берем пользователя из списка по позиции
         activeUser = UserStaticInfo.users.get(position);
 
         Init();
@@ -43,17 +41,14 @@ public class UserActivity extends AppCompatActivity {
     }
 
     public void Save(View view) {
-        // Обновляем данные текущего пользователя
         activeUser.setName(NameTextView.getText().toString());
         activeUser.setState(StateTextView.getText().toString());
 
         String ageStr = AgeTextView.getText().toString();
         activeUser.setAge(Transform.parseIntOrDefault(ageStr, activeUser.getAge()));
 
-        // Обновляем список в MainActivity
         MainActivity.UpdateListAndUserPanel();
 
-        // Закрываем экран
         finish();
     }
 }

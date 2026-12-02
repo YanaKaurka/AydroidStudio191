@@ -25,14 +25,9 @@ public class MainActivity extends AppCompatActivity {
     Context context;
     LayoutInflater layoutInflater;
     List<User> users = UserStaticInfo.users;
-
-    // Адаптер оставляем статическим, чтобы UserActivity мог его обновить
     static UserListAdapter userListAdapter;
-
     FrameLayout UserPanel;
-    // TextView делаем НЕстатическими
     TextView NameTextView, StateTextView, AgeTextView;
-
     int positionActiveUser;
     boolean isArchiveMode = false;
     Button btnArchive;
@@ -44,22 +39,17 @@ public class MainActivity extends AppCompatActivity {
         new UserStaticInfo();
         Init();
     }
-
     private void Init() {
         listView = findViewById(R.id.listView);
         context = this;
         layoutInflater = LayoutInflater.from(context);
-
         UserPanel = findViewById(R.id.userPanel);
         NameTextView = findViewById(R.id.NameTextView);
         StateTextView = findViewById(R.id.StateTextView);
         AgeTextView = findViewById(R.id.AgeTextView);
-
         btnArchive = findViewById(R.id.btnArchive);
-
         userListAdapter = new UserListAdapter();
         listView.setAdapter(userListAdapter);
-
         listView.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
             @Override
             public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
@@ -69,11 +59,9 @@ public class MainActivity extends AppCompatActivity {
             }
         });
     }
-
     private void showContextMenu(User user) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Действия");
-
         if (user.isArchived()) {
             builder.setItems(new CharSequence[]{"Вернуть из архива"}, (dialog, which) -> {
                 user.setArchived(false);
@@ -89,7 +77,6 @@ public class MainActivity extends AppCompatActivity {
         }
         builder.show();
     }
-
     public void OpenArchive(View view) {
         isArchiveMode = !isArchiveMode;
 
@@ -102,43 +89,32 @@ public class MainActivity extends AppCompatActivity {
         }
         userListAdapter.notifyDataSetChanged();
     }
-
     public void BackToList(View view) {
         UserPanel.setVisibility(View.GONE);
     }
-
     public void EditUser(View view) {
         GoToUserProfile(positionActiveUser);
     }
-
     private void GoToUserProfile(int position) {
         Intent intent = new Intent(this, UserActivity.class);
         intent.putExtra(UserStaticInfo.POSITION, position);
         startActivity(intent);
     }
-
     private void UserVisibility(boolean visible) {
         UserPanel.setVisibility(visible ? View.VISIBLE : View.GONE);
     }
-
-    // Этот метод нужен, чтобы UserActivity мог обновить список после сохранения
     public static void UpdateListAndUserPanel() {
         if (userListAdapter != null) {
             userListAdapter.notifyDataSetChanged();
         }
     }
-
-    // === ВНУТРЕННИЙ КЛАСС АДАПТЕРА ===
     private class UserListAdapter extends BaseAdapter {
-
         private List<User> displayUsers = new ArrayList<>();
-
         @Override
         public void notifyDataSetChanged() {
             filterList();
             super.notifyDataSetChanged();
         }
-
         private void filterList() {
             displayUsers.clear();
             for (User u : users) {
@@ -147,38 +123,28 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         }
-
         @Override
         public int getCount() { return displayUsers.size(); }
-
         @Override
         public User getItem(int position) { return displayUsers.get(position); }
-
         @Override
         public long getItemId(int position) { return position; }
-
         @SuppressLint("ViewHolder")
         @Override
         public View getView(final int position, View currentView, ViewGroup parent) {
             User currentUser = displayUsers.get(position);
-
             currentView = layoutInflater.inflate(R.layout.item_user, parent, false);
-
             TextView nameView = currentView.findViewById(R.id.NameTextView);
             TextView stateView = currentView.findViewById(R.id.StateTextView);
             FrameLayout stateRound = currentView.findViewById(R.id.StateRound);
-
             nameView.setText(currentUser.getName());
             stateView.setText(currentUser.getState());
-
             switch (currentUser.getStateSignal()) {
                 case 0: stateRound.setBackgroundResource(R.drawable.back_offline); break;
                 case 1: stateRound.setBackgroundResource(R.drawable.back_online); break;
                 case 2: stateRound.setBackgroundResource(R.drawable.back_departed); break;
             }
-
             currentView.setOnClickListener(v -> {
-                // Ищем правильный индекс в глобальном списке
                 int realIndex = -1;
                 for (int i = 0; i < users.size(); i++) {
                     if (users.get(i) == currentUser) {
@@ -195,16 +161,12 @@ public class MainActivity extends AppCompatActivity {
                         }
                     }
                 }
-
                 positionActiveUser = realIndex;
-
                 NameTextView.setText(currentUser.getName());
                 StateTextView.setText(currentUser.getState());
                 AgeTextView.setText(String.valueOf(currentUser.getAge()));
-
                 UserVisibility(true);
             });
-
             return currentView;
         }
     }
