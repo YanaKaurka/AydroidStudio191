@@ -10,27 +10,47 @@
         android:orientation="horizontal"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="40dp">
+        android:layout_marginTop="50dp">
 
-        <ListView
-            android:id="@+id/listView"
+        <!-- ================= ЛЕВАЯ ЧАСТЬ (СПИСОК) ================= -->
+        <LinearLayout
             android:layout_weight="1"
-            android:divider="@android:color/transparent"
-            android:dividerHeight="0dp"
             android:layout_width="0dp"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:orientation="vertical">
 
+            <!-- Кнопка Архива -->
+            <Button
+                android:id="@+id/btnArchive"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Архив"
+                android:onClick="OpenArchive" />
+
+            <!-- Сам список -->
+            <ListView
+                android:id="@+id/listView"
+                android:layout_weight="1"
+                android:divider="@android:color/transparent"
+                android:dividerHeight="0dp"
+                android:layout_width="match_parent"
+                android:layout_height="0dp" />
+        </LinearLayout>
+
+        <!-- ================= ПРАВАЯ ЧАСТЬ (ПАНЕЛЬ) ================= -->
         <FrameLayout
             android:layout_weight="1"
             android:layout_width="0dp"
             android:layout_height="match_parent">
 
+            <!-- Текст, который виден, когда панель скрыта -->
             <TextView
                 android:layout_gravity="center"
                 android:text="Выберите пользователя"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
 
+            <!-- Сама панель профиля -->
             <FrameLayout
                 android:id="@+id/userPanel"
                 android:visibility="gone"
@@ -38,6 +58,7 @@
                 android:layout_height="match_parent"
                 android:background="@android:color/white">
 
+                <!-- Кнопка Назад -->
                 <Button
                     android:onClick="BackToList"
                     android:background="@drawable/ic_baseline_keyboard_backspace_24"
@@ -46,6 +67,7 @@
                     android:layout_width="50dp"
                     android:layout_height="50dp" />
 
+                <!-- Кнопка Редактировать -->
                 <Button
                     android:onClick="EditUser"
                     android:background="@drawable/ic_baseline_edit_24"
@@ -55,6 +77,7 @@
                     android:layout_width="50dp"
                     android:layout_height="50dp" />
 
+                <!-- Данные профиля -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"

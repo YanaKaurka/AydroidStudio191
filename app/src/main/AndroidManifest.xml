@@ -15,7 +15,6 @@
         <!-- Стартовая активность - Вход -->
         <activity
             android:name=".SignActivity"
-            android:screenOrientation="portrait"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -24,17 +23,14 @@
         </activity>
 
         <activity
-            android:name=".MainActivity"
-            android:screenOrientation="portrait" />
+            android:name=".MainActivity" />
 
         <activity
-            android:name=".UserActivity"
-            android:screenOrientation="portrait" />
+            android:name=".UserActivity" />
 
         <!-- Новая активность загрузки -->
         <activity
-            android:name=".LoadedUserDataActivity"
-            android:screenOrientation="portrait" />
+            android:name=".LoadedUserDataActivity" />
 
     </application>
 </manifest>

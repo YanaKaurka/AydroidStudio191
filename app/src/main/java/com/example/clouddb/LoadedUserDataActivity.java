@@ -13,6 +13,17 @@ public class LoadedUserDataActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_loaded_user_data);
         Init();
+
+        // --- НАЧАЛО ДОБАВЛЕНИЯ ---
+        new android.os.Handler().postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                // Переходим на MainActivity
+                android.content.Intent intent = new android.content.Intent(LoadedUserDataActivity.this, MainActivity.class);
+                startActivity(intent);
+                finish(); // Закрываем экран загрузки, чтобы нельзя было вернуться назад
+            }
+        }, 3000);
     }
 
     private void Init() {

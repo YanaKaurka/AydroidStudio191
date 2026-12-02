@@ -3,6 +3,7 @@ package com.example.clouddb;
 public class User {
     private String Name, State;
     private int Age, StateSignal;
+    private boolean archived = false;
 
     public User(String name, String state, int age, int stateSignal) {
         Name = name;
@@ -22,4 +23,6 @@ public class User {
 
     public int getStateSignal() { return StateSignal; }
     public void setStateSignal(int stateSignal) { StateSignal = stateSignal; }
+    public boolean isArchived() { return archived; }
+    public void setArchived(boolean archived) { this.archived = archived; }
 }

@@ -1,17 +1,22 @@
 package com.example.clouddb;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.BaseAdapter;
+import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
@@ -20,20 +25,31 @@ public class MainActivity extends AppCompatActivity {
     Context context;
     LayoutInflater layoutInflater;
     List<User> users = UserStaticInfo.users;
-    static UserListAdapter userListAdapter;
+
+    // Убрали static у адаптера
+    UserListAdapter userListAdapter;
 
     FrameLayout UserPanel;
-    static TextView NameTextView, StateTextView, AgeTextView;
+    // Убрали static у TextView
+    TextView NameTextView, StateTextView, AgeTextView;
 
     int positionActiveUser;
+    boolean isArchiveMode = false;
+    Button btnArchive;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
         new UserStaticInfo();
         Init();
+    }
+    // Метод для обновления списка и панели из UserActivity
+    public void UpdateListAndUserPanel(User user) {
+        userListAdapter.notifyDataSetChanged();
+        NameTextView.setText(user.getName());
+        StateTextView.setText(user.getState());
+        AgeTextView.setText(String.valueOf(user.getAge()));
     }
 
     private void Init() {
@@ -46,21 +62,67 @@ public class MainActivity extends AppCompatActivity {
         StateTextView = findViewById(R.id.StateTextView);
         AgeTextView = findViewById(R.id.AgeTextView);
 
+        btnArchive = findViewById(R.id.btnArchive);
+
         userListAdapter = new UserListAdapter();
         listView.setAdapter(userListAdapter);
+
+        listView.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+            @Override
+            public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
+                User currentUser = userListAdapter.getItem(position);
+                showContextMenu(currentUser);
+                return true;
+            }
+        });
+    }
+
+    private void showContextMenu(User user) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Действия");
+
+        if (user.isArchived()) {
+            builder.setItems(new CharSequence[]{"Вернуть из архива"}, (dialog, which) -> {
+                user.setArchived(false);
+                userListAdapter.notifyDataSetChanged();
+                Toast.makeText(this, "Чат восстановлен", Toast.LENGTH_SHORT).show();
+            });
+        } else {
+            builder.setItems(new CharSequence[]{"В архив"}, (dialog, which) -> {
+                user.setArchived(true);
+                userListAdapter.notifyDataSetChanged();
+                Toast.makeText(this, "Чат в архиве", Toast.LENGTH_SHORT).show();
+            });
+        }
+        builder.show();
+    }
+
+    public void OpenArchive(View view) {
+        isArchiveMode = !isArchiveMode;
+
+        if (isArchiveMode) {
+            btnArchive.setText("Назад в чаты");
+            Toast.makeText(this, "Показан Архив", Toast.LENGTH_SHORT).show();
+        } else {
+            btnArchive.setText("Архив");
+            Toast.makeText(this, "Показаны все чаты", Toast.LENGTH_SHORT).show();
+        }
+        userListAdapter.notifyDataSetChanged();
     }
 
     public void BackToList(View view) {
-        UserVisibility(false);
+        UserPanel.setVisibility(View.GONE);
     }
 
     public void EditUser(View view) {
-        GoToUserProfile(positionActiveUser);
+        // Передаем имя текущего выбранного пользователя
+        String name = NameTextView.getText().toString();
+        GoToUserProfile(name);
     }
 
-    private void GoToUserProfile(int position) {
+    private void GoToUserProfile(String userName) {
         Intent intent = new Intent(this, UserActivity.class);
-        intent.putExtra("user_position", position);
+        intent.putExtra("userName", userName); // Передаем ИМЯ, а не позицию
         startActivity(intent);
     }
 
@@ -68,23 +130,31 @@ public class MainActivity extends AppCompatActivity {
         UserPanel.setVisibility(visible ? View.VISIBLE : View.GONE);
     }
 
-    public static void UpdateListAndUserPanel(User user) {
-        userListAdapter.notifyDataSetChanged();
-        InitPanel(user);
-    }
-
-    private static void InitPanel(User item) {
-        NameTextView.setText(item.getName());
-        StateTextView.setText(item.getState());
-        AgeTextView.setText(String.valueOf(item.getAge()));
-    }
-
+    // === ВНУТРЕННИЙ КЛАСС АДАПТЕРА ===
     private class UserListAdapter extends BaseAdapter {
-        @Override
-        public int getCount() { return users.size(); }
+
+        private List<User> displayUsers = new ArrayList<>();
 
         @Override
-        public User getItem(int position) { return users.get(position); }
+        public void notifyDataSetChanged() {
+            filterList();
+            super.notifyDataSetChanged();
+        }
+
+        private void filterList() {
+            displayUsers.clear();
+            for (User u : users) {
+                if (u.isArchived() == isArchiveMode) {
+                    displayUsers.add(u);
+                }
+            }
+        }
+
+        @Override
+        public int getCount() { return displayUsers.size(); }
+
+        @Override
+        public User getItem(int position) { return displayUsers.get(position); }
 
         @Override
         public long getItemId(int position) { return position; }
@@ -92,7 +162,8 @@ public class MainActivity extends AppCompatActivity {
         @SuppressLint("ViewHolder")
         @Override
         public View getView(final int position, View currentView, ViewGroup parent) {
-            User currentUser = getItem(position);
+            User currentUser = displayUsers.get(position);
+
             currentView = layoutInflater.inflate(R.layout.item_user, parent, false);
 
             TextView nameView = currentView.findViewById(R.id.NameTextView);
@@ -109,8 +180,15 @@ public class MainActivity extends AppCompatActivity {
             }
 
             currentView.setOnClickListener(v -> {
-                positionActiveUser = position;
-                InitPanel(currentUser);
+                positionActiveUser = users.indexOf(currentUser);
+
+                // ДИАГНОСТИКА (оставь, чтобы видеть, кого выбрали)
+                Toast.makeText(MainActivity.this, "Клик по: " + currentUser.getName(), Toast.LENGTH_SHORT).show();
+
+                NameTextView.setText(currentUser.getName());
+                StateTextView.setText(currentUser.getState());
+                AgeTextView.setText(String.valueOf(currentUser.getAge()));
+
                 UserVisibility(true);
             });
 
