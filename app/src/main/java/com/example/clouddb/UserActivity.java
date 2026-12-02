@@ -9,27 +9,18 @@ public class UserActivity extends AppCompatActivity {
 
     EditText NameTextView, StateTextView, AgeTextView;
     User activeUser;
+    int position;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_user);
 
-        // Получаем имя выбранного пользователя из Intent
-        String userName = getIntent().getStringExtra("userName");
+        // Получаем позицию из Intent
+        position = getIntent().getIntExtra(UserStaticInfo.POSITION, 0);
 
-        // Ищем его в списке по имени
-        for (User u : UserStaticInfo.users) {
-            if (u.getName().equals(userName)) {
-                activeUser = u;
-                break;
-            }
-        }
-
-        // Если не нашли (на всякий случай), берем первого
-        if (activeUser == null) {
-            activeUser = UserStaticInfo.users.get(0);
-        }
+        // Берем пользователя из списка по позиции
+        activeUser = UserStaticInfo.users.get(position);
 
         Init();
         setUserInfo();
@@ -52,14 +43,17 @@ public class UserActivity extends AppCompatActivity {
     }
 
     public void Save(View view) {
+        // Обновляем данные текущего пользователя
         activeUser.setName(NameTextView.getText().toString());
         activeUser.setState(StateTextView.getText().toString());
 
-        String age = AgeTextView.getText().toString();
-        activeUser.setAge(Transform.parseIntOrDefault(age, activeUser.getAge()));
-        // Создаем экземпляр MainActivity, чтобы вызвать его метод
-        MainActivity mainActivity = new MainActivity();
-        mainActivity.UpdateListAndUserPanel(activeUser);
+        String ageStr = AgeTextView.getText().toString();
+        activeUser.setAge(Transform.parseIntOrDefault(ageStr, activeUser.getAge()));
+
+        // Обновляем список в MainActivity
+        MainActivity.UpdateListAndUserPanel();
+
+        // Закрываем экран
         finish();
     }
 }

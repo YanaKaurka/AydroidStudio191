@@ -26,11 +26,11 @@ public class MainActivity extends AppCompatActivity {
     LayoutInflater layoutInflater;
     List<User> users = UserStaticInfo.users;
 
-    // Убрали static у адаптера
-    UserListAdapter userListAdapter;
+    // Адаптер оставляем статическим, чтобы UserActivity мог его обновить
+    static UserListAdapter userListAdapter;
 
     FrameLayout UserPanel;
-    // Убрали static у TextView
+    // TextView делаем НЕстатическими
     TextView NameTextView, StateTextView, AgeTextView;
 
     int positionActiveUser;
@@ -43,13 +43,6 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         new UserStaticInfo();
         Init();
-    }
-    // Метод для обновления списка и панели из UserActivity
-    public void UpdateListAndUserPanel(User user) {
-        userListAdapter.notifyDataSetChanged();
-        NameTextView.setText(user.getName());
-        StateTextView.setText(user.getState());
-        AgeTextView.setText(String.valueOf(user.getAge()));
     }
 
     private void Init() {
@@ -114,22 +107,25 @@ public class MainActivity extends AppCompatActivity {
         UserPanel.setVisibility(View.GONE);
     }
 
-
-
     public void EditUser(View view) {
-        // Передаем имя текущего выбранного пользователя
-        String name = NameTextView.getText().toString();
-        GoToUserProfile(name);
+        GoToUserProfile(positionActiveUser);
     }
 
-    private void GoToUserProfile(String userName) {
+    private void GoToUserProfile(int position) {
         Intent intent = new Intent(this, UserActivity.class);
-        intent.putExtra("userName", userName); // Передаем ИМЯ, а не позицию
+        intent.putExtra(UserStaticInfo.POSITION, position);
         startActivity(intent);
     }
 
     private void UserVisibility(boolean visible) {
         UserPanel.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
+
+    // Этот метод нужен, чтобы UserActivity мог обновить список после сохранения
+    public static void UpdateListAndUserPanel() {
+        if (userListAdapter != null) {
+            userListAdapter.notifyDataSetChanged();
+        }
     }
 
     // === ВНУТРЕННИЙ КЛАСС АДАПТЕРА ===
@@ -182,10 +178,25 @@ public class MainActivity extends AppCompatActivity {
             }
 
             currentView.setOnClickListener(v -> {
-                positionActiveUser = users.indexOf(currentUser);
+                // Ищем правильный индекс в глобальном списке
+                int realIndex = -1;
+                for (int i = 0; i < users.size(); i++) {
+                    if (users.get(i) == currentUser) {
+                        realIndex = i;
+                        break;
+                    }
+                }
+                if (realIndex == -1) {
+                    for (int i = 0; i < users.size(); i++) {
+                        if (users.get(i).getName().equals(currentUser.getName()) &&
+                                users.get(i).getAge() == currentUser.getAge()) {
+                            realIndex = i;
+                            break;
+                        }
+                    }
+                }
 
-                // ДИАГНОСТИКА (оставь, чтобы видеть, кого выбрали)
-                Toast.makeText(MainActivity.this, "Клик по: " + currentUser.getName(), Toast.LENGTH_SHORT).show();
+                positionActiveUser = realIndex;
 
                 NameTextView.setText(currentUser.getName());
                 StateTextView.setText(currentUser.getState());
