@@ -114,6 +114,8 @@ public class MainActivity extends AppCompatActivity {
         UserPanel.setVisibility(View.GONE);
     }
 
+
+
     public void EditUser(View view) {
         // Передаем имя текущего выбранного пользователя
         String name = NameTextView.getText().toString();
