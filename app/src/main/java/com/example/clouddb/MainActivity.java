@@ -39,6 +39,14 @@ public class MainActivity extends AppCompatActivity {
         new UserStaticInfo();
         Init();
     }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (userListAdapter != null) {
+            userListAdapter.notifyDataSetChanged();
+        }
+    }
+
     private void Init() {
         listView = findViewById(R.id.listView);
         context = this;
@@ -59,6 +67,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
     }
+
     private void showContextMenu(User user) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Действия");
@@ -77,6 +86,7 @@ public class MainActivity extends AppCompatActivity {
         }
         builder.show();
     }
+
     public void OpenArchive(View view) {
         isArchiveMode = !isArchiveMode;
 
@@ -89,25 +99,55 @@ public class MainActivity extends AppCompatActivity {
         }
         userListAdapter.notifyDataSetChanged();
     }
+
     public void BackToList(View view) {
         UserPanel.setVisibility(View.GONE);
     }
+
     public void EditUser(View view) {
         GoToUserProfile(positionActiveUser);
     }
+
     private void GoToUserProfile(int position) {
         Intent intent = new Intent(this, UserActivity.class);
         intent.putExtra(UserStaticInfo.POSITION, position);
         startActivity(intent);
     }
+
     private void UserVisibility(boolean visible) {
         UserPanel.setVisibility(visible ? View.VISIBLE : View.GONE);
     }
+
     public static void UpdateListAndUserPanel() {
         if (userListAdapter != null) {
             userListAdapter.notifyDataSetChanged();
         }
     }
+
+    public void ArchiveCurrentUser(View view) {
+        if (positionActiveUser >= 0 && positionActiveUser < users.size()) {
+            User user = users.get(positionActiveUser);
+
+            // Меняем статус на противоположный
+            user.setArchived(!user.isArchived());
+
+            // Обновляем список (он скроется из основного списка и появится в архиве)
+            userListAdapter.notifyDataSetChanged();
+
+            // Скрываем панель, так как пользователь убран из списка
+            UserPanel.setVisibility(View.GONE);
+
+            // Показываем сообщение (теперь MainActivity.this работает, т.к. метод в MainActivity)
+            if (user.isArchived()) {
+                Toast.makeText(MainActivity.this, user.getName() + " перемещен в архив", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(MainActivity.this, user.getName() + " возвращен из архива", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+    // =========================================================
+
+
     private class UserListAdapter extends BaseAdapter {
         private List<User> displayUsers = new ArrayList<>();
         @Override
@@ -123,6 +163,8 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         }
+        // ВНИМАНИЕ: Метод ArchiveCurrentUser удален отсюда, он теперь выше!
+
         @Override
         public int getCount() { return displayUsers.size(); }
         @Override
